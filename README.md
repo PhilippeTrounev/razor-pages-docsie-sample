@@ -1,102 +1,178 @@
-# Docsie Razor Pages Sample
+# Embed Docsie Documentation in ASP.NET Core Razor Pages
 
-Simple ASP.NET Core Razor Pages example showing how to embed Docsie documentation.
+Simple example showing how to integrate Docsie documentation into ASP.NET Core Razor Pages applications. Works on Windows, macOS, and Linux with .NET 9.0+.
 
-**Note:** This is a Razor Pages example (server-side rendering), NOT Blazor WebAssembly. For Blazor WASM integration, see the separate `blazor-wasm-docsie-sample` repository.
+[![.NET](https://img.shields.io/badge/.NET-9.0-purple)](https://dotnet.microsoft.com/)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-## Requirements
+## Quick Start
 
-- .NET SDK 9.0 or later (works on Mac, Windows, Linux)
-- Any modern web browser
+Clone and run:
 
-## Running the Sample
+```bash
+git clone https://github.com/PhilippeTrounev/razor-pages-docsie-sample.git
+cd razor-pages-docsie-sample/DocsieBlazorSample
+dotnet run
+```
 
-1. Navigate to the project directory:
-   ```bash
-   cd DocsieBlazorSample
-   ```
+Open https://localhost:5001/docs
 
-2. Run the application:
-   ```bash
-   dotnet run
-   ```
+## Basic Integration (3 lines)
 
-3. Open your browser to:
-   - https://localhost:5001/docs (secure)
-   - http://localhost:5000/docs (non-secure)
+**Pages/Docs.cshtml:**
+```html
+@page
+<link href="https://lib.docsie.io/current/styles/docsie.css" rel="stylesheet" />
+<div data-ddsroot></div>
+<script async src="https://lib.docsie.io/current/service.js"
+        data-docsie='docsie_pk_key:deployment_YOUR_ID'>
+</script>
+```
 
-## What This Demonstrates
+## Features
 
-- **No Authentication**: Uses a public Docsie deployment (deployment_pjsJcYBpAnkhZUe0)
-- **Simple Integration**: Just 3 lines of code to embed full documentation
-- **Razor Pages**: Server-side rendering with C# (not Blazor WASM)
+- Server-side rendering with Razor Pages
+- JWT authentication support
+- Multi-language documentation
+- Version control
+- Full-text search
+- Analytics tracking
 
-## Files
+## JWT Authentication
 
-- `Pages/Docs.cshtml` - The documentation page with embedded Docsie script
-- `Pages/Docs.cshtml.cs` - Code-behind (minimal, no logic needed for basic embedding)
+For secured documentation, generate JWT tokens server-side:
 
-## Adding JWT Authentication
+**Pages/Docs.cshtml.cs:**
+```csharp
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.IdentityModel.Tokens;
 
-To add JWT authentication for secured deployments:
+public class DocsModel : PageModel
+{
+    public string JwtToken { get; private set; }
 
-1. Install JWT package:
-   ```bash
-   dotnet add package System.IdentityModel.Tokens.Jwt
-   ```
+    public void OnGet()
+    {
+        JwtToken = GenerateJwtToken();
+    }
 
-2. Update `Docs.cshtml.cs`:
-   ```csharp
-   using System.IdentityModel.Tokens.Jwt;
-   using System.Security.Claims;
-   using Microsoft.IdentityModel.Tokens;
+    private string GenerateJwtToken()
+    {
+        var masterKey = Configuration["Docsie:MasterKey"];
+        var key = new SymmetricSecurityKey(
+            System.Text.Encoding.UTF8.GetBytes(masterKey));
+        var credentials = new SigningCredentials(
+            key, SecurityAlgorithms.HmacSha256);
 
-   public class DocsModel : PageModel
-   {
-       public string JwtToken { get; private set; }
+        var token = new JwtSecurityToken(
+            expires: DateTime.UtcNow.AddHours(1),
+            signingCredentials: credentials
+        );
 
-       public void OnGet()
-       {
-           JwtToken = GenerateJwtToken();
-       }
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+}
+```
 
-       private string GenerateJwtToken()
-       {
-           var masterKey = "your_master_key_here";
-           var key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(masterKey));
-           var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+**Pages/Docs.cshtml:**
+```html
+<script async src="https://lib.docsie.io/current/service.js"
+        data-docsie='docsie_pk_key:@Model.DeploymentId,authorizationToken:@Model.JwtToken'>
+</script>
+```
 
-           var token = new JwtSecurityToken(
-               expires: DateTime.UtcNow.AddHours(1),
-               signingCredentials: credentials
-           );
+## Configuration
 
-           return new JwtSecurityTokenHandler().WriteToken(token);
-       }
-   }
-   ```
+**appsettings.json:**
+```json
+{
+  "Docsie": {
+    "DeploymentId": "deployment_YOUR_ID",
+    "MasterKey": "your_master_key_here"
+  }
+}
+```
 
-3. Update `Docs.cshtml` script tag:
-   ```html
-   <script async type="text/javascript"
-           src="https://lib.docsie.io/current/service.js"
-           data-docsie='docsie_pk_key:deployment_YOUR_DEPLOYMENT_ID,authorizationToken:@Model.JwtToken'>
-   </script>
-   ```
+Use environment variables in production:
+```bash
+Docsie__DeploymentId=deployment_YOUR_ID
+Docsie__MasterKey=your_master_key_here
+```
+
+## Project Structure
+
+```
+DocsieBlazorSample/
+├── Pages/
+│   ├── Docs.cshtml           # Documentation page
+│   ├── Docs.cshtml.cs        # Code-behind
+│   └── Shared/
+│       └── _Layout.cshtml    # Layout
+├── Program.cs
+└── appsettings.json
+```
 
 ## Troubleshooting
 
 **Blank page?**
-- Check browser console for JavaScript errors
+- Check browser console for errors
 - Verify deployment ID is correct
-- Ensure `service.js` (not `styles.js`) is being loaded
+- Ensure `service.js` (not `styles.js`) is loaded
 
-**Port already in use?**
+**Authentication failing?**
+- Verify master key matches your deployment
+- Check token hasn't expired
+- Validate token at [jwt.io](https://jwt.io)
+
+**Port conflict?**
 - Change port in `Properties/launchSettings.json`
-- Or kill existing process: `lsof -ti:5000 | xargs kill -9`
+- Kill existing process: `lsof -ti:5000 | xargs kill -9`
 
-## Why Razor Pages Instead of Blazor WASM?
+## Related Examples
 
-Blazor WASM components can conflict with external JavaScript frameworks like Docsie's script-reader (which uses Inferno.js). Razor Pages provide clean server-side rendering without DOM lifecycle conflicts.
+- [Blazor WebAssembly](https://github.com/PhilippeTrounev/blazor-wasm-docsie-sample) - Client-side Blazor integration
+- React integration (coming soon)
+- Vue.js integration (coming soon)
+- Next.js integration (coming soon)
 
-For Blazor WASM, consider using an iframe or a dedicated Razor page like this example.
+## Requirements
+
+- .NET SDK 9.0+ (compatible with .NET 6.0+)
+- Modern web browser
+- Docsie account
+
+## Use Cases
+
+### Product Documentation
+Embed product documentation directly in your ASP.NET application. Users get contextual help without leaving your app. Supports versioning to match your software releases.
+
+### API Documentation
+Create interactive API documentation portals. Include code examples, request/response samples, and authentication guides. Version your API docs alongside your API releases.
+
+### Knowledge Base
+Build self-service knowledge bases for customer support. Reduce support tickets by providing searchable documentation. Track which articles users read most.
+
+### In-App Help System
+Add contextual help tooltips and guides within your application. Improve user onboarding and feature discovery. Update help content without redeploying your app.
+
+### Technical Documentation
+Host developer documentation, architecture guides, and internal wikis. Keep technical docs version-controlled and synced with your codebase.
+
+### Training Materials
+Create employee onboarding documentation and training courses. Track completion and engagement through analytics. Support multiple languages for global teams.
+
+### Compliance Documentation
+Maintain policy documents, compliance guides, and regulatory documentation. Control access with JWT authentication. Audit who reads critical documents.
+
+### Customer Portal Documentation
+Build customer-facing help centers within your SaaS application. Secure documentation per customer using multi-tenant authentication. Brand documentation to match your company style.
+
+## Support
+
+- Discord: https://discord.gg/rptfXQnq
+- Email: hello@docsie.io
+- Issues: [GitHub Issues](https://github.com/PhilippeTrounev/razor-pages-docsie-sample/issues)
+
+## License
+
+MIT

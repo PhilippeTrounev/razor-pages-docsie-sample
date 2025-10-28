@@ -1,0 +1,226 @@
+@page
+@model DocsieBlazorSample.Pages.InAppHelpModel
+@{
+    ViewData["Title"] = "In-App Help Demo";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .demo-section {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .demo-section h2 {
+            color: #2563eb;
+            margin-top: 0;
+        }
+        .help-tag {
+            display: inline-block;
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin: 5px;
+            cursor: help;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .feature-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 4px solid #2563eb;
+        }
+        .feature-card h3 {
+            margin-top: 0;
+            color: #1e40af;
+        }
+        .code-example {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        .help-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2563eb;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .help-button:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Docsie In-App Help System Demo</h1>
+        <p class="subtitle">
+            Interactive help widget embedded directly in your application.
+            Click the help button in the bottom-right corner to try it!
+        </p>
+
+        <div class="demo-section">
+            <h2>What is In-App Help?</h2>
+            <p>
+                In-app help is a contextual assistance system that lives inside your application.
+                Instead of redirecting users to external documentation, help content appears right where they need it.
+            </p>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🔍 Contextual Search</h3>
+                    <p>Users can search your documentation without leaving your app. Results appear instantly in a side panel.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📚 Knowledge Base</h3>
+                    <p>Full documentation accessible via widget. Articles, guides, and FAQs in one place.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🎯 Smart Tagging</h3>
+                    <p>Tag UI elements to show relevant help content automatically based on what users are viewing.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🌍 Multi-Language</h3>
+                    <p>Built-in internationalization. Serve help content in your users' preferred language.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>How It Works</h2>
+            <p>Add one script tag to your page:</p>
+
+            <div class="code-example">
+&lt;script async type="text/javascript"
+        src="https://lib.docsie.io/inapp/current/service.js"
+        data-docsie-inapp="deploykey:help_center_di3sLV7rJwx3RynsXGee,selfInit:true"&gt;
+&lt;/script&gt;
+            </div>
+
+            <p style="margin-top: 15px;">That's it! The help widget automatically appears on your page.</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>Context-Aware Help with Tags</h2>
+            <p>
+                You can tag specific elements to show relevant documentation when users interact with them.
+                Try hovering over the tagged elements below:
+            </p>
+
+            <div style="margin-top: 20px;">
+                <span class="help-tag" data-docsie-tag="getting-started">Getting Started</span>
+                <span class="help-tag" data-docsie-tag="api-integration">API Integration</span>
+                <span class="help-tag" data-docsie-tag="authentication">Authentication</span>
+                <span class="help-tag" data-docsie-tag="deployment">Deployment</span>
+            </div>
+
+            <p style="margin-top: 20px; color: #666;">
+                <em>Note: Tag matching requires your help center articles to have matching tags configured.</em>
+            </p>
+        </div>
+
+        <div class="demo-section">
+            <h2>Use Cases</h2>
+
+            <h3>SaaS Applications</h3>
+            <p>Reduce support tickets by providing instant help. Users get answers without waiting for email responses.</p>
+
+            <h3>Enterprise Dashboards</h3>
+            <p>Complex enterprise software becomes easier to use with contextual help at every step.</p>
+
+            <h3>Developer Tools</h3>
+            <p>API documentation, code examples, and integration guides accessible without leaving your platform.</p>
+
+            <h3>E-commerce Admin Panels</h3>
+            <p>Help store owners manage products, orders, and settings with inline documentation.</p>
+
+            <h3>Customer Portals</h3>
+            <p>Self-service support for customers. Find answers to common questions instantly.</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>Configuration Options</h2>
+            <p>Customize the widget behavior with configuration options:</p>
+
+            <div class="code-example">
+data-docsie-inapp="deploykey:your_help_center_id,
+                   selfInit:true,
+                   search:true,
+                   tours:true,
+                   support:true,
+                   language:primary,
+                   version:primary"
+            </div>
+
+            <ul style="margin-top: 15px;">
+                <li><strong>deploykey</strong> - Your help center ID (required)</li>
+                <li><strong>selfInit</strong> - Auto-initialize on page load (default: true)</li>
+                <li><strong>search</strong> - Enable contextual search (default: true)</li>
+                <li><strong>tours</strong> - Enable interactive onboarding tours (default: true)</li>
+                <li><strong>support</strong> - Enable support ticket creation (requires JWT auth)</li>
+                <li><strong>language</strong> - Default language or 'primary' (default: primary)</li>
+                <li><strong>version</strong> - Documentation version or 'primary' (default: primary)</li>
+            </ul>
+
+            <p style="margin-top: 15px; color: #666;">
+                <em>Note: Support ticket feature requires JWT authentication with authorizationToken parameter.</em>
+            </p>
+        </div>
+
+        <div class="demo-section">
+            <h2>Try It Now</h2>
+            <p>
+                Click the blue help button in the bottom-right corner to see the in-app help widget in action.
+                Try searching for topics, browsing articles, or exploring the help content.
+            </p>
+        </div>
+    </div>
+
+    <!-- Docsie In-App Help Widget (support disabled - requires auth) -->
+    <script async type="text/javascript" src="https://lib.docsie.io/inapp/current/service.js" data-docsie-inapp="deploykey:help_center_di3sLV7rJwx3RynsXGee,selfInit:true,search:true,tours:true,support:false,language:primary,version:primary"></script>
+</body>
+</html>
