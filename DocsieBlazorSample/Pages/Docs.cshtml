@@ -1,0 +1,39 @@
+@page
+@model DocsieBlazorSample.Pages.DocsModel
+@{
+    ViewData["Title"] = "Docsie Documentation";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link media="all" href="https://lib.docsie.io/current/styles/docsie.css" rel="stylesheet" />
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Docsie Documentation Example</h1>
+    <p>This is a simple Razor Pages example showing how to embed Docsie documentation (no authentication).</p>
+
+    <!-- Docsie will render here -->
+    <div data-ddsroot></div>
+
+    <!-- Docsie Script - using deployment K6 -->
+    <script async type="text/javascript"
+            src="https://lib.docsie.io/current/service.js"
+            data-docsie='docsie_pk_key:deployment_EFk3AIigMh599HRk6'>
+    </script>
+</body>
+</html>
